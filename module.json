@@ -1,0 +1,15 @@
+{
+  "id": "gmj-miami-dice",
+  "title": "GM Jeremy's Miami Dice",
+  "description": "Neon Miami dice for Dice So Nice!: black and pink-white enamel faces with neon cyan numbers, hot-pink sunsets, palm trees, a city skyline, art-deco buildings, cyan water and pink chrome edges. Choose \"GM Jeremy's Miami Dice\" under Dice Presets (Faces).",
+  "version": "1.0.0",
+  "authors": [{ "name": "GM Jeremy" }],
+  "url": "https://github.com/gmjeremynow/gmj-miami-dice",
+  "manifest": "https://github.com/gmjeremynow/gmj-miami-dice/releases/latest/download/module.json",
+  "download": "https://github.com/gmjeremynow/gmj-miami-dice/releases/download/v1.0.0/gmj-miami-dice.zip",
+  "compatibility": { "minimum": "12", "verified": "14" },
+  "esmodules": ["scripts/main.js"],
+  "relationships": {
+    "requires": [{ "id": "dice-so-nice", "type": "module", "reason": "The Miami look is a Dice So Nice! dice set." }]
+  }
+}
