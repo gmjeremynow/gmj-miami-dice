@@ -29,7 +29,7 @@ LABELS = {
 }
 MESH_OF = {"d100": "d10"}
 DOTTED = {"d8", "d10", "d12", "d20"}
-CENTRED = {"d8"}            # dice whose numbers sit on the exact face centre
+CENTRED = {"d6", "d8", "d10", "d12", "d20", "d100"}   # numbers sit on the exact face centre
 
 def rand_dir(rng):
     z = rng.uniform(-1, 1); a = rng.uniform(0, 2 * math.pi); r = math.sqrt(1 - z * z)
