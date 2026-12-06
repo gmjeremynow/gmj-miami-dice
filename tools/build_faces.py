@@ -29,6 +29,7 @@ LABELS = {
 }
 MESH_OF = {"d100": "d10"}
 DOTTED = {"d8", "d10", "d12", "d20"}
+CENTRED = {"d8"}            # dice whose numbers sit on the exact face centre
 
 def rand_dir(rng):
     z = rng.uniform(-1, 1); a = rng.uniform(0, 2 * math.pi); r = math.sqrt(1 - z * z)
@@ -142,23 +143,32 @@ def build(die, seed):
         size = r * (0.8 if len(labels[j]) == 1 else 0.62) * (1.2 if mesh == "d10" else 1.0)
         top, bottom = float(py.min()), float(py.max()); fh = bottom - top
         split = top + fh * 0.5                                    # black above, scene below
+        centred = die in CENTRED
+        if centred:                                               # true area centroid of the face outline
+            hp = np.c_[px, py]; o = np.argsort(np.arctan2(hp[:, 1] - cy, hp[:, 0] - cx)); hp = hp[o]
+            x0, y0 = hp[:, 0], hp[:, 1]; x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
+            cr = x0 * y1 - x1 * y0; A = cr.sum() / 2
+            cx, cy = float(((x0 + x1) * cr).sum() / (6 * A)), float(((y0 + y1) * cr).sum() / (6 * A))
+            size *= 0.85
+            split = cy + size * 0.05                              # sky starts at the number's middle; art moves aside
         if st == "white":
             M, *_ = np.linalg.lstsq(np.c_[px, py, np.ones(len(vids))], pos[vids], rcond=None)
             ys, xs = np.mgrid[0:W, 0:W] + 0.5
             img = white_face((np.stack([xs, ys, np.ones_like(xs)], -1) @ M) / R, *band)
             ny = cy
         else:
-            img = Image.new("RGB", (W, W), BLACK); ny = top + fh * 0.32
+            img = Image.new("RGB", (W, W), BLACK); ny = cy if centred else top + fh * 0.32
             if st != "black":
-                hy = min(split + (bottom - split) * 0.6, W - 4); ph = hy - split   # horizon inside the face
+                hy = min(split + (bottom - split) * (0.72 if centred else 0.6), W - 4); ph = hy - split   # horizon inside the face
+                acx = cx + (fh * 0.13 if centred else 0)                  # art x (beside the number when centred)
                 img = pink_sky(img, split, hy) if st != "deco" else img
                 dr = ImageDraw.Draw(img)
                 if st == "deco": dr.rectangle([0, split, W, hy], fill=(110, 225, 245))
-                if st == "sun": sun(dr, cx, hy, ph * 0.85)
+                if st == "sun": sun(dr, cx, hy, ph * (0.6 if centred else 0.85))
                 water(dr, hy, r)
-                if st == "palm": sun(dr, cx + ph * 0.5, hy, ph * 0.55); palm(dr, cx - ph * 0.2, hy + ph * 0.1, ph * 0.88, 0.25)
-                elif st == "skyline": sun(dr, cx, hy, ph * 0.8); skyline(dr, cx, hy, ph * 1.4, rng)
-                elif st == "deco": deco(dr, cx, hy, ph * 1.3)
+                if st == "palm": sun(dr, cx - ph * 0.3 if centred else cx + ph * 0.5, hy, ph * 0.55); palm(dr, acx if centred else cx - ph * 0.2, hy + ph * 0.1, ph * 0.88, 0.25)
+                elif st == "skyline": sun(dr, cx, hy, ph * 0.8); skyline(dr, cx, hy, ph * (0.8 if centred else 1.4), rng)
+                elif st == "deco": deco(dr, acx, hy, ph * (0.85 if centred else 1.3))
                 dr.line([(0, split), (W, split)], fill=(248, 214, 238), width=max(3, int(W * 0.008)))
             else:
                 ny = cy
